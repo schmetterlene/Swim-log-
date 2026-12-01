@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Swim Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Swim Tracker</title>
+<style>
+:root{--bg:#09090d;--panel:#15141b;--panel2:#201a26;--line:#393541;--orange:#ff791b;--purple:#c46aff;--yellow:#ffd329;--white:#f7f4fa;--muted:#aaa4b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#17121b,#09090d 70%);border-bottom:1px solid #56365b}
+.brand{font-size:27px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--orange)}.tag{color:var(--yellow);font-size:10px;letter-spacing:2px;margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#0d0c11;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);background:#17151d;color:var(--muted);border-radius:10px;padding:10px 2px;font-size:12px;font-weight:700}
+nav button.active{color:#09090d;background:var(--yellow);border-color:var(--yellow)}
+main{max-width:900px;margin:auto;padding:14px; padding-bottom:36px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:8px 0 4px;color:var(--orange)}h3{font-size:14px;margin:0 0 12px;color:var(--purple);letter-spacing:.6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
+input,textarea,select{width:100%;background:#0d0c12;border:1px solid #46404d;border-radius:9px;color:var(--white);padding:11px;font:inherit;min-width:0}
+textarea{min-height:76px;resize:vertical}input[type=range]{padding:0;accent-color:var(--orange)}input[type=checkbox]{width:auto;accent-color:var(--purple)}
+button.primary{width:100%;border:0;border-radius:10px;background:var(--orange);color:#140d08;font-weight:900;padding:14px;font-size:15px;margin-top:12px}
+button.secondary,.smallbtn{border:1px solid var(--line);background:#211d28;color:var(--white);border-radius:9px;padding:9px 11px;font-weight:700}
+button.danger{border:1px solid #7e3939;background:#2a1518;color:#ffaaaa;border-radius:8px;padding:7px 9px}
+.muted{color:var(--muted);font-size:12px}.accent{color:var(--yellow)}.purple{color:var(--purple)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#211b27;border-radius:12px;padding:13px}.stat b{display:block;font-size:23px;margin-top:5px}.stat small{color:var(--muted);font-size:10px;letter-spacing:.5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.session{background:#191720;border:1px solid var(--line);padding:12px;border-radius:11px;margin:9px 0}.session strong{color:var(--yellow)}.setline{white-space:pre-wrap;color:#ddd;font-size:13px;margin-top:8px}
+.scale{display:flex;align-items:center;gap:10px}.scale input{flex:1}.scale output{color:var(--yellow);font-weight:800;min-width:20px}
+.strokes{display:flex;flex-wrap:wrap;gap:12px}.strokes label{display:flex;align-items:center;gap:5px;margin:6px 0;text-transform:none;font-size:13px;color:var(--white)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--yellow)}td input{padding:8px;font-size:12px}
+footer{text-align:center;color:var(--purple);font-size:10px;letter-spacing:2px;padding:20px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>SWIM</span> TRACKER</div><div class="tag">TRAIN HARD · STAY CONSISTENT · BECOME ELITE</div></header>
+<nav>
+<button class="active" data-page="session">SESSION</button><button data-page="weekly">WEEKLY</button><button data-page="times">TIMES</button><button data-page="progress">PROGRESS</button>
+</nav>
+<main>
+<section id="session" class="page active">
+<h2>01 / SESSION LOG</h2><p class="muted">One page for every swim. Log the session you actually did.</p>
+<div class="card">
+<div class="grid"><div><label>Date</label><input id="date" type="date"></div><div><label>Duration (minutes)</label><input id="duration" type="number" min="0" placeholder="75"></div><div><label>Distance (metres)</label><input id="distance" type="number" min="0" placeholder="3200"></div><div><label>Session focus</label><input id="focus" placeholder="Speed, endurance, technique..."></div></div>
+<label>Stroke focus</label><div class="strokes" id="strokes">
+<label><input type="checkbox" value="Freestyle"> Freestyle</label><label><input type="checkbox" value="Backstroke"> Backstroke</label><label><input type="checkbox" value="Breaststroke"> Breaststroke</label><label><input type="checkbox" value="Butterfly"> Butterfly</label><label><input type="checkbox" value="IM"> IM</label><label><input type="checkbox" value="Other"> Other</label></div>
+<label>Intensity: <output id="intensityVal">5</output>/10</label><input id="intensity" type="range" min="1" max="10" value="5" oninput="intensityVal.value=this.value">
+<label>Sets / main workout</label><textarea id="sets" placeholder="Example:&#10;400m warm-up&#10;8 × 100m freestyle @ 1:40&#10;6 × 50m breaststroke&#10;200m cool-down"></textarea>
+<div class="grid"><div><label>How did I feel?</label><select id="mood"><option>Very bad</option><option>Bad</option><option>OK</option><option selected>Good</option><option>Amazing</option></select></div><div><label>Energy after: <output id="energyVal">5</output>/10</label><input id="energy" type="range" min="1" max="10" value="5" oninput="energyVal.value=this.value"></div></div>
+<div class="grid"><div><label>What went well?</label><textarea id="well"></textarea></div><div><label>What was difficult?</label><textarea id="difficult"></textarea></div><div><label>What can I improve?</label><textarea id="improve"></textarea></div><div><label>Additional notes</label><textarea id="notes"></textarea></div></div>
+<div class="card" style="background:#211526;border-color:#70418a"><h3>♫ OHRWURM</h3><div class="grid"><div><label>Song / title</label><input id="song" placeholder="Song stuck in your head"></div><div><label>Artist</label><input id="artist" placeholder="Artist"></div></div></div>
+<button class="primary" id="saveSession">SAVE SESSION</button>
+<p class="muted">Your entries are saved on this device. Use Export regularly for a backup.</p>
+</div>
+<h3>RECENT SESSIONS</h3><div id="recent"></div>
+</section>
+<section id="weekly" class="page">
+<h2>02 / WEEKLY OVERVIEW</h2><p class="muted">Choose a week to review your training load.</p>
+<div class="card"><label>Week starting</label><input type="date" id="weekStart"></div>
+<div class="stats"><div class="stat"><small>SESSIONS</small><b id="wSessions">0</b></div><div class="stat"><small>TOTAL DISTANCE</small><b id="wDistance">0 m</b></div><div class="stat"><small>TOTAL TIME</small><b id="wTime">0 min</b></div><div class="stat"><small>AVG INTENSITY</small><b id="wIntensity">–</b></div></div>
+<div class="card"><h3>THIS WEEK'S SESSIONS</h3><div id="weekList" class="muted">No sessions logged for this week yet.</div></div>
+<div class="card"><h3>WEEKLY REFLECTION</h3><label>Best session / biggest win</label><textarea id="weekWin"></textarea><label>What needs work?</label><textarea id="weekWork"></textarea><label>Focus for next week</label><textarea id="weekNext"></textarea><button class="secondary" id="saveWeek">Save weekly reflection</button></div>
+</section>
+<section id="times" class="page">
+<h2>03 / PERFORMANCE TRACKER</h2><p class="muted">Keep course length and timing conditions in mind when comparing swims.</p>
+<div class="card"><label>Course</label><select id="course"><option>25 m pool</option><option>50 m pool</option><option>Open water</option></select><table><thead><tr><th>EVENT</th><th>CURRENT TIME</th><th>PERSONAL BEST</th></tr></thead><tbody id="timeRows"></tbody></table><button class="secondary" id="saveTimes">Save times</button></div>
+<div class="card"><h3>TIME NOTES</h3><label>Competition / test details</label><textarea id="timeNotes" placeholder="Date, meet, conditions, splits..."></textarea></div>
+</section>
+<section id="progress" class="page">
+<h2>04 / LONG-TERM PROGRESS</h2><p class="muted">Rate these once a month. Use the same scale each time.</p>
+<div class="card"><label>Month</label><input id="progressMonth" type="month"></div>
+<div class="card" id="ratings"></div>
+<div class="card"><h3>MONTHLY REFLECTION</h3><label>What has improved?</label><textarea id="progressWin"></textarea><label>What needs attention?</label><textarea id="progressFocus"></textarea><label>Next month's goal</label><textarea id="progressGoal"></textarea><button class="secondary" id="saveProgress">Save monthly review</button></div>
+<div class="card"><h3>DATA & BACKUPS</h3><p class="muted">Export a backup file or import one to restore your sessions on another device.</p><div class="row"><button class="secondary" id="export">Export backup</button><label class="smallbtn" style="margin:0">Import backup<input id="import" type="file" accept="application/json" hidden></label></div><p id="backupStatus" class="muted"></p></div>
+</section>
+</main>
+<footer>EVERY METER COUNTS · EVERY SESSION MATTERS</footer>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let sessions=load('swimSessions',[]), times=load('swimTimes',{}), weeks=load('swimWeeks',{}), reviews=load('swimReviews',{});
+const events=['50 m','100 m','200 m','400 m','800 m','1500 m'];
+const categories=['Technique','Strength & core','Endurance','Speed','Starts & turns','Water feel','Mental strength'];
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='weekly')renderWeek();if(id==='session')renderRecent();if(id==='times')renderTimes();if(id==='progress')renderRatings()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$('date').value=new Date().toISOString().slice(0,10);
+function renderRecent(){$('recent').innerHTML=sessions.slice().reverse().slice(0,8).map(s=>`<div class="session"><div class="row"><strong>${s.date}</strong><b class="accent">${Number(s.distance).toLocaleString()} m</b></div><div class="muted">${s.duration} min · ${esc(s.focus||'Swimming')} · Intensity ${s.intensity}/10 · ${esc(s.mood)}</div>${s.song?`<div class="purple" style="font-size:12px;margin-top:5px">♫ ${esc(s.song)}${s.artist?' — '+esc(s.artist):''}</div>`:''}<div class="setline">${esc(s.sets||'')}</div><button class="danger" onclick="deleteSession('${s.id}')">Delete</button></div>`).join('')||'<p class="muted">No sessions yet. Save your first swim above.</p>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.deleteSession=id=>{if(confirm('Delete this session?')){sessions=sessions.filter(s=>s.id!==id);store('swimSessions',sessions);renderRecent();renderWeek()}}
+$('saveSession').onclick=()=>{let date=$('date').value,duration=$('duration').value,distance=$('distance').value;if(!date||duration===''||distance===''){alert('Please enter the date, duration and distance.');return}let s={id:crypto.randomUUID(),date,duration:Number(duration),distance:Number(distance),focus:$('focus').value,strokes:[...document.querySelectorAll('#strokes input:checked')].map(x=>x.value),intensity:Number($('intensity').value),sets:$('sets').value,mood:$('mood').value,energy:Number($('energy').value),well:$('well').value,difficult:$('difficult').value,improve:$('improve').value,notes:$('notes').value,song:$('song').value,artist:$('artist').value};sessions.push(s);store('swimSessions',sessions);['duration','distance','focus','sets','well','difficult','improve','notes','song','artist'].forEach(k=>$(k).value='');document.querySelectorAll('#strokes input').forEach(x=>x.checked=false);renderRecent();alert('Session saved!')};
+function monday(d){let x=new Date(d+'T12:00:00');let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10)}
+$('weekStart').value=monday(new Date().toISOString().slice(0,10));$('weekStart').onchange=renderWeek;
+function renderWeek(){let start=monday($('weekStart').value||new Date().toISOString().slice(0,10)),end=new Date(start+'T12:00:00');end.setDate(end.getDate()+7);let list=sessions.filter(s=>s.date>=start&&s.date<end.toISOString().slice(0,10));$('wSessions').textContent=list.length;$('wDistance').textContent=list.reduce((a,s)=>a+s.distance,0).toLocaleString()+' m';$('wTime').textContent=list.reduce((a,s)=>a+s.duration,0)+' min';$('wIntensity').textContent=list.length?(list.reduce((a,s)=>a+s.intensity,0)/list.length).toFixed(1)+'/10':'–';$('weekList').innerHTML=list.map(s=>`<div class="row"><span>${s.date} · ${esc(s.focus||'Swimming')}</span><b class="accent">${s.distance} m</b></div>`).join('<hr style="border-color:#393541">')||'No sessions logged for this week yet.';let w=weeks[start]||{};['weekWin','weekWork','weekNext'].forEach(k=>$(k).value=w[k]||'')}
+$('saveWeek').onclick=()=>{let start=monday($('weekStart').value);weeks[start]={weekWin:$('weekWin').value,weekWork:$('weekWork').value,weekNext:$('weekNext').value};store('swimWeeks',weeks);alert('Weekly reflection saved.')};
+function renderTimes(){$('timeRows').innerHTML=events.map((e,i)=>`<tr><td>${e}</td><td><input data-time="c${i}" placeholder="1:12.50" value="${esc(times['c'+i]||'')}"></td><td><input data-time="p${i}" placeholder="1:10.20" value="${esc(times['p'+i]||'')}"></td></tr>`).join('');$('course').value=times.course||'25 m pool';$('timeNotes').value=times.notes||''}
+$('saveTimes').onclick=()=>{let t={course:$('course').value,notes:$('timeNotes').value};document.querySelectorAll('[data-time]').forEach(i=>t[i.dataset.time]=i.value);times=t;store('swimTimes',times);alert('Times saved.')};
+function renderRatings(){let month=$('progressMonth').value||new Date().toISOString().slice(0,7);$('progressMonth').value=month;let r=reviews[month]||{};$('ratings').innerHTML=categories.map((c,i)=>`<label>${c}: <output id="rval${i}">${r['r'+i]||5}</output>/10</label><input type="range" min="1" max="10" value="${r['r'+i]||5}" id="r${i}" oninput="document.getElementById('rval${i}').value=this.value">`).join('');$('progressWin').value=r.win||'';$('progressFocus').value=r.focus||'';$('progressGoal').value=r.goal||''}
+$('progressMonth').onchange=renderRatings;
+$('saveProgress').onclick=()=>{let m=$('progressMonth').value,r={};categories.forEach((c,i)=>r['r'+i]=Number($('r'+i).value));r.win=$('progressWin').value;r.focus=$('progressFocus').value;r.goal=$('progressGoal').value;reviews[m]=r;store('swimReviews',reviews);alert('Monthly review saved.')};
+$('export').onclick=()=>{let data={sessions,times,weeks,reviews};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='swim-tracker-backup.json';a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='Backup exported.'};
+$('import').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.sessions))throw Error();sessions=data.sessions;times=data.times||{};weeks=data.weeks||{};reviews=data.reviews||{};store('swimSessions',sessions);store('swimTimes',times);store('swimWeeks',weeks);store('swimReviews',reviews);renderRecent();$('backupStatus').textContent='Backup restored.'}catch{$('backupStatus').textContent='Could not read that backup file.'}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderRecent();renderTimes();renderWeek();renderRatings();
+</script>
+</body></html>
